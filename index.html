@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planejamento do Negocio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #FAF7F2; --ink: #1A1A1A; --accent: #C8553D; --accent2: #3D7A5E;
+    --muted: #7A6F65; --card: #FFFFFF; --border: #E8E0D5; --tag-bg: #F0EAE2;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); padding: 24px 16px 80px; min-height: 100vh; }
+  h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 28px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1.5px solid var(--border); padding-bottom: 12px; }
+  .tab { padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--muted); transition: all 0.2s; letter-spacing: 0.02em; text-transform: uppercase; }
+  .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; }
+  .icon-red { background: #FDECEA; } .icon-green { background: #E6F4EE; } .icon-amber { background: #FFF4E0; } .icon-blue { background: #E6EEF8; } .icon-purple { background: #F0EAF8; }
+  ul { list-style: none; }
+  ul li { font-size: 0.88rem; color: #333; padding: 5px 0; border-bottom: 1px dashed var(--border); display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  ul li:last-child { border-bottom: none; }
+  ul li::before { content: '\2014'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .tag { display: inline-block; background: var(--tag-bg); color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tag-red { background: #FDECEA; color: var(--accent); }
+  .tag-green { background: #E6F4EE; color: var(--accent2); }
+  .date-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .date-row:last-child { border-bottom: none; }
+  .date-badge { background: var(--accent); color: white; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; min-width: 54px; text-align: center; flex-shrink: 0; }
+  .date-label { font-size: 0.9rem; font-weight: 500; }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .menu-grid { grid-template-columns: 1fr; } }
+  .section-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 14px 0 6px; }
+  .partner-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--tag-bg); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 500; margin: 3px 4px 3px 0; }
+
+  /* EDIT BAR */
+  .edit-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); color: white; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; z-index: 100; font-size: 0.82rem; gap: 12px; }
+  .edit-bar-left { display: flex; align-items: center; gap: 10px; }
+  .edit-indicator { width: 8px; height: 8px; border-radius: 50%; background: #6EE7A0; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .btn-edit { padding: 7px 18px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: none; letter-spacing: 0.04em; text-transform: uppercase; transition: all 0.2s; }
+  .btn-start { background: var(--accent); color: white; }
+  .btn-start:hover { background: #a8432b; }
+  .btn-save { background: #6EE7A0; color: #1A1A1A; }
+  .btn-save:hover { background: #4fd484; }
+
+  /* EDITABLE */
+  [contenteditable="true"] { outline: none; border-radius: 4px; padding: 1px 4px; margin: -1px -4px; background: rgba(200,85,61,0.07); border-bottom: 1.5px dashed var(--accent); cursor: text; transition: background 0.2s; }
+  [contenteditable="true"]:focus { background: rgba(200,85,61,0.13); }
+
+  /* ITEM CONTROLS */
+  .item-controls { display: none; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .editing-mode .item-controls { display: flex; }
+  .btn-del { width: 20px; height: 20px; border-radius: 50%; border: none; cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; background: #FDECEA; color: var(--accent); flex-shrink: 0; }
+  .btn-del:hover { background: var(--accent); color: white; }
+
+  /* ADD ITEM ROW */
+  .add-item-row { display: none; padding: 6px 0 2px; }
+  .editing-mode .add-item-row { display: flex; align-items: center; gap: 8px; }
+  .add-item-row input, .add-check-row input { flex: 1; border: 1.5px dashed var(--border); border-radius: 6px; padding: 5px 10px; font-size: 0.85rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); outline: none; }
+  .add-item-row input:focus, .add-check-row input:focus { border-color: var(--accent); }
+  .btn-add-confirm { padding: 5px 12px; border-radius: 6px; background: var(--accent2); color: white; border: none; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn-add-confirm:hover { background: #2e6349; }
+
+  /* PROXIMOS PASSOS — step cards */
+  .step-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; user-select: none; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: white; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-title { font-family: 'Playfair Display', serif; font-size: 0.98rem; font-weight: 700; flex: 1; }
+  .step-chevron { font-size: 0.75rem; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+  .step-card.collapsed .step-chevron { transform: rotate(-90deg); }
+  .step-body { overflow: hidden; }
+  .step-card.collapsed .step-body { display: none; }
+
+  /* mini progress */
+  .mini-progress-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mini-bar { flex: 1; height: 5px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--accent2); border-radius: 10px; width: 0%; transition: width 0.35s ease; }
+  .mini-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+  /* checklist items */
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px; border-bottom: 1px dashed var(--border); transition: opacity 0.2s; }
+  .check-item:last-of-type { border-bottom: none; }
+  .check-item[data-done="true"] { opacity: 0.45; }
+  .check-btn { flex-shrink: 0; width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 2px; padding: 0; }
+  .check-btn:hover { border-color: var(--accent2); }
+  .check-item[data-done="true"] .check-btn { background: var(--accent2); border-color: var(--accent2); }
+  .check-icon { display: block; width: 9px; height: 5px; border-left: 2px solid white; border-bottom: 2px solid white; transform: rotate(-45deg) translateY(-1px); opacity: 0; transition: opacity 0.15s; }
+  .check-item[data-done="true"] .check-icon { opacity: 1; }
+  .check-text { flex: 1; font-size: 0.85rem; line-height: 1.5; color: #333; }
+  .check-item[data-done="true"] .check-text { text-decoration: line-through; color: var(--muted); }
+
+  /* add check row */
+  .add-check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed var(--border); }
+  .editing-mode .check-item .item-controls { display: flex; }
+
+  /* overall progress */
+  .overall-progress-wrap { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+  .overall-bar { flex: 1; height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .overall-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), #5aad82); border-radius: 10px; width: 0%; transition: width 0.4s ease; }
+  .overall-label { font-size: 0.8rem; font-weight: 700; color: var(--accent2); white-space: nowrap; }
+
+  /* NOTE TEXTAREA under each check item */
+  .check-note-wrap {
+    padding: 0 4px 8px 30px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .check-note-wrap:last-of-type { border-bottom: none; }
+  .check-note {
+    width: 100%;
+    min-height: 52px;
+    resize: vertical;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    line-height: 1.5;
+  }
+  .check-note:focus { border-color: var(--accent2); background: #fff; }
+  .check-note::placeholder { color: #bbb; font-style: italic; }
+  .check-note:empty:not(:focus)::before { content: attr(data-placeholder); color: #bbb; font-style: italic; }
+  /* hide border-bottom on check-item when followed by its note */
+  .check-item.has-note { border-bottom: none; }
+
+  /* INVENTORY */
+  .inv-category { padding: 0; overflow: hidden; }
+  .inv-cat-header { display: flex; align-items: center; gap: 10px; padding: 16px 18px; cursor: pointer; user-select: none; }
+  .inv-cat-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; flex: 1; }
+  .inv-cat-subtotal { font-size: 0.82rem; font-weight: 700; color: var(--accent2); white-space: nowrap; margin-right: 4px; }
+  .inv-body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+  .inv-category.collapsed .inv-body { display: none; }
+  .inv-category.collapsed .step-chevron { transform: rotate(-90deg); }
+
+  .inv-table-header { display: grid; grid-template-columns: 1fr 60px 120px 100px 28px; gap: 6px; padding: 8px 4px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; border-bottom: 1.5px solid var(--border); margin-bottom: 4px; }
+  .inv-row { display: grid; grid-template-columns: 1fr 60px 120px 100px 28px; gap: 6px; align-items: center; padding: 6px 4px; border-bottom: 1px dashed var(--border); }
+  .inv-row:last-of-type { border-bottom: none; }
+  .inv-col-item { font-size: 0.82rem; color: #333; line-height: 1.4; }
+  .inv-col-qty, .inv-col-price, .inv-col-dep { font-size: 0.82rem; }
+  .inv-col-del { display: flex; justify-content: center; }
+  .inv-dep-val { font-size: 0.8rem; font-weight: 600; color: var(--accent2); }
+  .inv-qty, .inv-price { width: 100%; border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 0.8rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); outline: none; }
+  .inv-qty:focus, .inv-price:focus { border-color: var(--accent); }
+  .inv-add-row { display: flex; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed var(--border); flex-wrap: wrap; }
+  .inv-add-row input[type="text"] { flex: 1; min-width: 120px; border: 1.5px dashed var(--border); border-radius: 6px; padding: 5px 10px; font-size: 0.82rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); outline: none; }
+  .inv-add-row input[type="text"]:focus, .inv-add-row input[type="number"]:focus { border-color: var(--accent); }
+  .inv-add-row input[type="number"] { border: 1.5px dashed var(--border); border-radius: 6px; padding: 5px 6px; font-size: 0.82rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); outline: none; }
+  .inv-item-text { font-size: 0.82rem; color: #333; line-height: 1.4; }
+  @media (max-width: 520px) {
+    .inv-table-header, .inv-row { grid-template-columns: 1fr 48px 90px 80px 24px; gap: 4px; }
+    .inv-col-item, .inv-item-text { font-size: 0.75rem; }
+    .inv-col-qty, .inv-col-price, .inv-col-dep, .inv-dep-val { font-size: 0.72rem; }
+  }
+
+  .deadline { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 1px 7px; border-radius: 20px; margin-left: 6px; white-space: nowrap; vertical-align: middle; }
+  .deadline-urgent { background: #FDECEA; color: #C8553D; }
+  .deadline-warn   { background: #FFF4E0; color: #B07800; }
+  .deadline-ok     { background: #E6F4EE; color: #3D7A5E; }
+</style>
+</head>
+<body>
+
+<h1 id="main-title">Planejamento do Neg&#243;cio</h1>
+<p class="subtitle" id="main-subtitle">Notas organizadas do caderno &#8212; Abril 2026</p>
+
+<!-- EDIT BAR -->
+<div class="edit-bar">
+  <div class="edit-bar-left">
+    <span id="edit-status">&#9998; Clique em "Editar" para modificar o conte&#250;do</span>
+  </div>
+  <button class="btn-edit btn-start" id="btn-toggle-edit" onclick="toggleEdit()">Editar</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('inauguracao', this)">Inaugura&#231;&#227;o</button>
+  <button class="tab" onclick="showTab('contrato', this)">Contrato</button>
+  <button class="tab" onclick="showTab('ideias', this)">Ideias</button>
+  <button class="tab" onclick="showTab('cardapio', this)">Card&#225;pio</button>
+  <button class="tab" onclick="showTab('benchmark', this)">Benchmark</button>
+  <button class="tab" onclick="showTab('proximos', this)">Pr&#243;ximos Passos</button>
+  <button class="tab" onclick="showTab('inventario', this)">Invent&#225;rio</button>
+</div>
+
+<!-- INAUGURACAO -->
+<div id="inauguracao" class="panel active">
+  <div class="card">
+    <div class="card-title"><span class="icon icon-red">&#127881;</span>Datas da Inaugura&#231;&#227;o</div>
+    <div class="date-row"><span class="date-badge">04/05</span><span class="date-label">Soft Opening</span></div>
+    <div class="date-row"><span class="date-badge">08/05</span><span class="date-label">Inaugura&#231;&#227;o VIP</span><span class="tag tag-red">Convidados selecionados</span></div>
+    <div class="date-row"><span class="date-badge">09/05</span><span class="date-label">Mega Inaugura&#231;&#227;o Oficial</span><span class="tag tag-green">P&#250;blico geral</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon icon-amber">&#11088;</span>Inaugura&#231;&#227;o VIP &#8212; Detalhes</div>
+    <ul>
+      <li>Abertura exclusiva para pessoas interessadas / convidadas</li>
+      <li>Brinde nona e de parceiros</li>
+      <li>Convite especial para Aurora/Bora</li>
+      <li>Aproveitar comunidades que j&#225; existem</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon icon-green">&#127908;</span>Mega Inaugura&#231;&#227;o &#8212; Detalhes</div>
+    <ul>
+      <li>Inaugura&#231;&#227;o oficial com atra&#231;&#245;es</li>
+      <li>Contato com o cora&#231;&#227;o da comunidade local</li>
+      <li>Apresentar e aprovar a playlist</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CONTRATO -->
+<div id="contrato" class="panel">
+  <div class="card">
+    <div class="card-title"><span class="icon icon-blue">&#128221;</span>Notas do Contrato</div>
+    <ul>
+      <li>Sem multa para rescis&#227;o antecipada &#8212; apenas aviso pr&#233;vio de <strong>30 dias</strong></li>
+      <li>Primeiro aluguel em <strong>20 de Maio</strong></li>
+      <li>Alterar dados que est&#227;o errados no contrato</li>
+      <li>Contratar seguro contra inc&#234;ndio para a loja <span class="tag tag-red">valor n&#227;o informado</span></li>
+      <li>Pagamento por transfer&#234;ncia</li>
+      <li>Devolver o im&#243;vel com paredes pintadas de <strong>branco neve</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- IDEIAS -->
+<div id="ideias" class="panel">
+  <div class="card">
+    <div class="card-title"><span class="icon icon-amber">&#10024;</span>Ideias para o Neg&#243;cio</div>
+    <ul>
+      <li>Vender itens tem&#225;ticos da Capivara</li>
+      <li>A Capivara tem um bar&#234; verde militar ou azul</li>
+      <li>Flora da fachada pintada por Lore</li>
+      <li>Abrir inaugura&#231;&#227;o VIP para interessados com brinde nona e de parceiros</li>
+      <li>Inaugura&#231;&#227;o oficial com atra&#231;&#245;es &#8212; cora&#231;&#227;o da comunidade</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon icon-green">&#129309;</span>Marcas Parceiras</div>
+    <div class="section-label">Parceiros identificados</div>
+    <div>
+      <span class="partner-chip">Diboa</span>
+      <span class="partner-chip">Kaizen</span>
+      <span class="partner-chip">Liri</span>
+      <span class="partner-chip">Suisse Brownie</span>
+      <span class="partner-chip">Nabati</span>
+      <span class="partner-chip">Beco M&#225;gica</span>
+      <span class="partner-chip">Solui</span>
+    </div>
+    <div class="section-label" style="margin-top:14px">Notas adicionais</div>
+    <ul>
+      <li>Fazer prova com a Bana (parceira)</li>
+      <li>Shopping Cidade Verde como ponto de refer&#234;ncia</li>
+      <li>Usar marcas parceiras nas embalagens e pap&#233;is</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CARDAPIO -->
+<div id="cardapio" class="panel">
+  <div class="card" style="background:#FFF8F0;border-color:#F5DFC5;">
+    <p style="font-size:0.82rem;color:var(--muted);">Melhorar com os pedidos dos clientes</p>
+  </div>
+  <div class="menu-grid">
+    <div class="card">
+      <div class="card-title" style="font-size:0.9rem;"><span class="icon icon-amber">&#127840;</span>Salgados</div>
+      <ul>
+        <li>Salgados Gourmet</li><li>P&#227;o de Queijo Normal</li><li>P&#227;o de Queijo Recheado</li><li>Misto Quente</li><li>Sandu&#237;ches Naturais</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:0.9rem;"><span class="icon icon-red">&#127856;</span>Doces</div>
+      <ul>
+        <li>Tortinhas da Sonbrisa</li><li>A&#231;a&#237;</li><li>Biscoito Tran&#231;a</li><li>Brownie da Rainha</li><li>Bola da Rainha (sem lactose)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:0.9rem;"><span class="icon icon-green">&#129371;</span>0% Lactose</div>
+      <ul><li>Kalzone</li><li>Toast com geleia</li></ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:0.9rem;"><span class="icon icon-blue">&#129380;</span>Bebidas</div>
+      <ul>
+        <li>Mate puro</li><li>Mate com Lim&#227;o</li><li>Mate com Maracuj&#225;</li><li>Mate com Laranja</li>
+        <li>Fresh Juice Maracuj&#225;</li><li>Fresh Juice Maracuj&#225; com Manga</li>
+        <li>Caf&#233; Coado</li><li>Caf&#233; com Leite</li><li>Caf&#233; de C&#225;psula</li>
+        <li>Reggae</li><li>&#193;gua</li><li>Suco de Laranja</li><li>&#193;gua de Coco</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon icon-amber">&#128230;</span>Embalagem</div>
+    <ul><li>Embalagens bonitas / personalizadas</li><li>Fitas como embalagem</li><li>Carimbos</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon icon-green">&#127918;</span>Entretenimento na Loja</div>
+    <ul><li>Livros e Jogos</li><li>Karaok&#234;</li></ul>
+  </div>
+</div>
+
+<!-- BENCHMARK -->
+<div id="benchmark" class="panel">
+  <div class="card">
+    <div class="card-title"><span class="icon icon-blue">&#128269;</span>Refer&#234;ncias de Mercado</div>
+    <div class="section-label">Locais de refer&#234;ncia (Natal/RN e regi&#227;o)</div>
+    <ul>
+      <li><strong>Muzo</strong> &#8212; caf&#233; em Natal/RN</li>
+      <li><strong>A P&#227;o de Queijaria</strong></li>
+      <li><strong>La Guapa</strong></li>
+      <li><strong>Z&#233; Latte</strong></li>
+      <li><strong>Cafezim</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- PROXIMOS PASSOS -->
+<div id="proximos" class="panel">
+
+  <div class="overall-progress-wrap">
+    <div class="overall-bar"><div class="overall-fill" id="overall-fill"></div></div>
+    <span class="overall-label" id="overall-label">0% conclu&#237;do</span>
+  </div>
+
+  <!-- 1 -->
+  <div class="step-card" id="sc-1">
+    <div class="step-header" onclick=\"toggleStep('sc-1', event)\">
+      <span class="step-num">1</span>
+      <span class="step-title">Planejar Inaugura&#231;&#227;o</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/6</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Definir lista de convidados VIP<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Preparar convites para Aurora/Bora e comunidades<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Contratar/confirmar atra&#231;&#245;es para a mega inaugura&#231;&#227;o<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Definir e aprovar playlist<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Preparar brindes e kits de parceiros<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Criar roteiro do evento<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="step-card" id="sc-2">
+    <div class="step-header" onclick=\"toggleStep('sc-2', event)\">
+      <span class="step-num">2</span>
+      <span class="step-title">Fornecedores e Insumos</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fechar contrato com cada marca parceira (Diboa, Kaizen, Liri, Suisse Brownie, Nabati, Beco M&#225;gica, Solui)<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer prova dos produtos com a Bana<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Definir fornecedor de embalagens (fitas, carimbos)<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Calcular estoque inicial de cada item do card&#225;pio<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Negociar prazos e formas de entrega<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="step-card" id="sc-3">
+    <div class="step-header" onclick=\"toggleStep('sc-3', event)\">
+      <span class="step-num">3</span>
+      <span class="step-title">Contratos Colaboradores</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Listar fun&#231;&#245;es necess&#225;rias para a equipe<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Redigir modelo de contrato<span class="deadline deadline-urgent">até 27/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Realizar entrevistas/sele&#231;&#227;o<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Assinar contratos<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer integra&#231;&#227;o da equipe<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="step-card" id="sc-4">
+    <div class="step-header" onclick=\"toggleStep('sc-4', event)\">
+      <span class="step-num">4</span>
+      <span class="step-title">Implementar Sistemas</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Cadastrar loja no iFood<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Configurar sistema de PDV (ponto de venda)<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Configurar pagamentos (transfer&#234;ncia, Pix, cart&#227;o)<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Testar fluxo de pedidos online<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Criar card&#225;pio digital<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="step-card" id="sc-5">
+    <div class="step-header" onclick=\"toggleStep('sc-5', event)\">
+      <span class="step-num">5</span>
+      <span class="step-title">Reposi&#231;&#227;o / Organizar a Loja</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Pintar paredes de branco neve (conforme contrato)<span class="deadline deadline-urgent">até 27/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Instalar flora da fachada (Lore)<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Organizar layout e mobili&#225;rio<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Montar expositor de itens tem&#225;ticos da Capivara<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer estoque inicial das prateleiras<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+            <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer arte dos adesivos<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer arte dos posters<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer arte da pintura do Matts<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Imprimir todo material até 30/04 (imprimir com Ítalo)<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Camisa dos amigos do Matts<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Falar com Lore sobre pintura no vidro<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer orçamento do toldo e avaliar aquisição<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Comprar adesivo para piso de chão de tabuleiro<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Pesquisar formas de fixar cadeira de praia (arame/nylon, etc preso na mesa de dentro)<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Criar fanzine<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Imprimir Fanzine até 07/05<span class="deadline deadline-ok">até 07/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Visitar antiquário da Petra Kelly<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Reunir jogos, vinis, livros, plantas e outros ítens de decoração<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Artes dos ítens do cardápio<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Imprimir artes dos ítens do cardápio até 30/04<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+<div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="step-card" id="sc-6">
+    <div class="step-header" onclick=\"toggleStep('sc-6', event)\">
+      <span class="step-num">6</span>
+      <span class="step-title">Organizar Finan&#231;as</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Contratar seguro contra inc&#234;ndio<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Configurar conta banc&#225;ria do neg&#243;cio<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Definir precifica&#231;&#227;o do card&#225;pio<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Montar planilha de fluxo de caixa<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Separar verba para primeiro aluguel (20 de Maio)<span class="deadline deadline-ok">até 15/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="step-card" id="sc-7">
+    <div class="step-header" onclick=\"toggleStep('sc-7', event)\">
+      <span class="step-num">7</span>
+      <span class="step-title">Criar Conte&#250;do</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/5</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Criar perfis nas redes sociais<span class="deadline deadline-urgent">até 27/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Planejar conte&#250;do de pr&#233;-lan&#231;amento<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fotografar produtos e o espa&#231;o<span class="deadline deadline-warn">até 03/05</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Criar artes para divulga&#231;&#227;o da inaugura&#231;&#227;o<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Publicar contagem regressiva<span class="deadline deadline-urgent">até 28/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+
+  <!-- 8 -->
+  <div class="step-card" id="sc-8">
+    <div class="step-header" onclick="toggleStep('sc-8', event)">
+      <span class="step-num">8</span>
+      <span class="step-title">Vendinha do Matts</span>
+      <div class="mini-progress-wrap" style="flex:1;margin:0 10px 0 6px;">
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+        <span class="mini-label">0/3</span>
+      </div>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="step-body">
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Definir produtos da vendinha do Matts<span class="deadline deadline-urgent">até 26/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Contatar fornecedores/orçamento para produtos<span class="deadline deadline-urgent">até 27/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="check-item" data-done="false"><button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button><span class="check-text">Fazer pedido até 30/04<span class="deadline deadline-urgent">até 30/04</span></span><div class="item-controls"><button class="btn-del" onclick="removeCheck(this)">&#10005;</button></div></div>
+      <div class="check-note-wrap"><textarea class="check-note" placeholder="Anotações sobre este passo..."></textarea></div>
+      <div class="add-check-row"><input type="text" placeholder="Nova tarefa..."><button class="btn-add-confirm" onclick="addCheck(this)">+ Add</button></div>
+    </div>
+  </div>
+
+</div><!-- end proximos -->
+
+<!-- INVENTARIO -->
+<div id="inventario" class="panel">
+  <div class="card" style="background:#FFF8F0;border-color:#F5DFC5;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <p style="font-size:0.82rem;color:var(--muted);">Valores estimados para 2026 com deprecia&#231;&#227;o de 30% aplicada sobre o pre&#231;o de mercado.</p>
+      <span id="inv-saved-indicator" style="display:none;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;color:var(--accent2);">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--accent2);display:inline-block;"></span>
+        Altera&#231;&#245;es salvas localmente
+        <button onclick="resetInventory()" style="background:none;border:1px solid var(--border);border-radius:10px;padding:2px 8px;font-size:0.7rem;cursor:pointer;color:var(--muted);margin-left:4px;">Restaurar original</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- TOTALS BAR -->
+  <div class="card" style="background:var(--ink);border-color:var(--ink);color:white;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:2px;">Valor de Mercado Total</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;" id="inv-market-total">R$ 0,00</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:2px;">Valor com Deprecia&#231;&#227;o (30%)</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#6EE7A0;" id="inv-dep-total">R$ 0,00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY TEMPLATE: each .inv-category has data-cat -->
+
+  <!-- EQUIPAMENTOS -->
+  <div class="inv-category card" id="cat-equip">
+    <div class="inv-cat-header" onclick="toggleInvCat('cat-equip')">
+      <span class="icon icon-red" style="font-size:1rem;">&#9889;</span>
+      <span class="inv-cat-title">Equipamentos</span>
+      <span class="inv-cat-subtotal" id="sub-equip">R$ 0,00</span>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="inv-body" id="body-equip">
+      <div class="inv-table-header">
+        <span class="inv-col-item">Item</span>
+        <span class="inv-col-qty">Qtd</span>
+        <span class="inv-col-price">Pre&#231;o Unit. (mercado)</span>
+        <span class="inv-col-dep">c/ Dep. (70%)</span>
+        <span class="inv-col-del"></span>
+      </div>
+      <div class="inv-row" data-qty="1" data-price="350"><span class="inv-col-item inv-item-text">Grille/Tostadeira Oster</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="350"><span class="inv-col-dep inv-dep-val">R$ 245,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="800"><span class="inv-col-item inv-item-text">Forno Microondas Philco 34L</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="800"><span class="inv-col-dep inv-dep-val">R$ 560,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="450"><span class="inv-col-item inv-item-text">Liquidificador Mondial Turbo 900W</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="450"><span class="inv-col-dep inv-dep-val">R$ 315,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="280"><span class="inv-col-item inv-item-text">Fog&#227;o Port&#225;til El&#233;trico 2B Agratto</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="280"><span class="inv-col-dep inv-dep-val">R$ 196,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1200"><span class="inv-col-item inv-item-text">Airfryer Philips Walita 1700W 7L</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1200"><span class="inv-col-dep inv-dep-val">R$ 840,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="3200"><span class="inv-col-item inv-item-text">Freezer Consul 231L</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="3200"><span class="inv-col-dep inv-dep-val">R$ 2.240,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="3800"><span class="inv-col-item inv-item-text">Geladeira Consul 300L</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="3800"><span class="inv-col-dep inv-dep-val">R$ 2.660,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="2800"><span class="inv-col-item inv-item-text">Espositor Quente 6 Bandejas 220V</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="2800"><span class="inv-col-dep inv-dep-val">R$ 1.960,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="6500"><span class="inv-col-item inv-item-text">Vitrine Refrigerada Gelopar 220V 220L</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="6500"><span class="inv-col-dep inv-dep-val">R$ 4.550,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="4500"><span class="inv-col-item inv-item-text">Ar Condicionado 30.000 BTU Agratto</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="4500"><span class="inv-col-dep inv-dep-val">R$ 3.150,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="900"><span class="inv-col-item inv-item-text">Impressora T&#233;rmica Elgin</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="900"><span class="inv-col-dep inv-dep-val">R$ 630,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="3500"><span class="inv-col-item inv-item-text">Computador (CPU + Teclado + Mouse + Monitor)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="3500"><span class="inv-col-dep inv-dep-val">R$ 2.450,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-add-row"><input type="text" placeholder="Novo item..."><input type="number" placeholder="Qtd" value="1" min="1" style="width:60px;"><input type="number" placeholder="Pre&#231;o" min="0" style="width:100px;"><button class="btn-add-confirm" onclick="addInvRow(this, 'body-equip')">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- MOVEIS -->
+  <div class="inv-category card" id="cat-moveis">
+    <div class="inv-cat-header" onclick="toggleInvCat('cat-moveis')">
+      <span class="icon icon-amber" style="font-size:1rem;">&#127968;</span>
+      <span class="inv-cat-title">M&#243;veis</span>
+      <span class="inv-cat-subtotal" id="sub-moveis">R$ 0,00</span>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="inv-body" id="body-moveis">
+      <div class="inv-table-header">
+        <span class="inv-col-item">Item</span>
+        <span class="inv-col-qty">Qtd</span>
+        <span class="inv-col-price">Pre&#231;o Unit. (mercado)</span>
+        <span class="inv-col-dep">c/ Dep. (70%)</span>
+        <span class="inv-col-del"></span>
+      </div>
+      <div class="inv-row" data-qty="1" data-price="1800"><span class="inv-col-item inv-item-text">Balc&#227;o Baixo c/ Arm&#225;rio e Gavetas</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1800"><span class="inv-col-dep inv-dep-val">R$ 1.260,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="2200"><span class="inv-col-item inv-item-text">Balc&#227;o Vitrine Neutro 2 Portas</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="2200"><span class="inv-col-dep inv-dep-val">R$ 1.540,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1200"><span class="inv-col-item inv-item-text">Arm&#225;rio Suspenso 2P c/ Prateleiras e Espelho</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1200"><span class="inv-col-dep inv-dep-val">R$ 840,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="600"><span class="inv-col-item inv-item-text">Prateleira c/ 2 N&#237;veis 47cm c/ Metalon</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="600"><span class="inv-col-dep inv-dep-val">R$ 420,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="900"><span class="inv-col-item inv-item-text">Prateleira 3,4m c/ Suporte em Metalon</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="900"><span class="inv-col-dep inv-dep-val">R$ 630,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="400"><span class="inv-col-item inv-item-text">Espelho 3,4 x 96cm</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="400"><span class="inv-col-dep inv-dep-val">R$ 280,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="2200"><span class="inv-col-item inv-item-text">Banco/Sof&#225; 3,4m c/ Encosto</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="2200"><span class="inv-col-dep inv-dep-val">R$ 1.540,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1400"><span class="inv-col-item inv-item-text">Banco/Sof&#225; 1,20m c/ Encosto</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1400"><span class="inv-col-dep inv-dep-val">R$ 980,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1600"><span class="inv-col-item inv-item-text">Balc&#227;o Arm&#225;rios 2 Portas 1 Prateleira Baixo</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1600"><span class="inv-col-dep inv-dep-val">R$ 1.120,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="600"><span class="inv-col-item inv-item-text">Mesa Retangular 60x75 c/ Vidro</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="600"><span class="inv-col-dep inv-dep-val">R$ 2.520,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="4500"><span class="inv-col-item inv-item-text">Bancada de Granito 3,5m c/ Cuba Redonda Inox (34x19cm) + Arm&#225;rio 3P + Gavetas (4)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="4500"><span class="inv-col-dep inv-dep-val">R$ 3.150,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1800"><span class="inv-col-item inv-item-text">Bancada de Inox 1,46x54 c/ Cax p/ Apoio Baixo</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1800"><span class="inv-col-dep inv-dep-val">R$ 1.260,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="2800"><span class="inv-col-item inv-item-text">Bancada de Inox 2,30x55 c/ 2 Cubas e Base de Apoio (Cuba G 56x43 / P 30x32cm)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="2800"><span class="inv-col-dep inv-dep-val">R$ 1.960,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="700"><span class="inv-col-item inv-item-text">Gaveteiro MDF 4G (L45x65A x P48cm)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="700"><span class="inv-col-dep inv-dep-val">R$ 490,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="1200"><span class="inv-col-item inv-item-text">Arm&#225;rio 4P Alto (1,10A x 1,24L x 35P) 2 Prof.</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="1200"><span class="inv-col-dep inv-dep-val">R$ 840,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="800"><span class="inv-col-item inv-item-text">Arm&#225;rio p/ Vassouras 1P (2,30A x 35L x 55P) 2 Bat.</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="800"><span class="inv-col-dep inv-dep-val">R$ 560,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-add-row"><input type="text" placeholder="Novo item..."><input type="number" placeholder="Qtd" value="1" min="1" style="width:60px;"><input type="number" placeholder="Pre&#231;o" min="0" style="width:100px;"><button class="btn-add-confirm" onclick="addInvRow(this, 'body-moveis')">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- UTENSILIOS -->
+  <div class="inv-category card" id="cat-utensilios">
+    <div class="inv-cat-header" onclick="toggleInvCat('cat-utensilios')">
+      <span class="icon icon-green" style="font-size:1rem;">&#127860;</span>
+      <span class="inv-cat-title">Utensilios</span>
+      <span class="inv-cat-subtotal" id="sub-utensilios">R$ 0,00</span>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="inv-body" id="body-utensilios">
+      <div class="inv-table-header">
+        <span class="inv-col-item">Item</span>
+        <span class="inv-col-qty">Qtd</span>
+        <span class="inv-col-price">Pre&#231;o Unit. (mercado)</span>
+        <span class="inv-col-dep">c/ Dep. (70%)</span>
+        <span class="inv-col-del"></span>
+      </div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Espremedor de Laranja</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="80"><span class="inv-col-item inv-item-text">Fu&#234;</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="80"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Colher Cabo Longo p/ Mexer Suco</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="4" data-price="25"><span class="inv-col-item inv-item-text">Colher de Silicone</span><input class="inv-qty" type="number" min="1" value="4"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 70,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="45"><span class="inv-col-item inv-item-text">Peneiras P A&#231;o Inox</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="45"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="10" data-price="12"><span class="inv-col-item inv-item-text">Ramekin</span><input class="inv-qty" type="number" min="1" value="10"><input class="inv-price" type="number" min="0" value="12"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="18"><span class="inv-col-item inv-item-text">Mini Leiteiras Brancas</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 75,60</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="23" data-price="8"><span class="inv-col-item inv-item-text">Pires X&#237;caras G</span><input class="inv-qty" type="number" min="1" value="23"><input class="inv-price" type="number" min="0" value="8"><span class="inv-col-dep inv-dep-val">R$ 128,80</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="24" data-price="12"><span class="inv-col-item inv-item-text">X&#237;caras G</span><input class="inv-qty" type="number" min="1" value="24"><input class="inv-price" type="number" min="0" value="12"><span class="inv-col-dep inv-dep-val">R$ 201,60</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="24" data-price="8"><span class="inv-col-item inv-item-text">Pires Brancos p/ X&#237;caras de Espresso</span><input class="inv-qty" type="number" min="1" value="24"><input class="inv-price" type="number" min="0" value="8"><span class="inv-col-dep inv-dep-val">R$ 134,40</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="90"><span class="inv-col-item inv-item-text">Cuba Inox p/ Borra de Caf&#233;</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="90"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="40"><span class="inv-col-item inv-item-text">Pich&#234; P</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="70"><span class="inv-col-item inv-item-text">Pich&#234; G</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="70"><span class="inv-col-dep inv-dep-val">R$ 49,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="55"><span class="inv-col-item inv-item-text">Pich&#234; M</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="55"><span class="inv-col-dep inv-dep-val">R$ 38,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Coqueteleiro</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="15"><span class="inv-col-item inv-item-text">Mini Pratos p/ Bolinho em Vidro</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 31,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="35"><span class="inv-col-item inv-item-text">Decanters</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 147,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="20"><span class="inv-col-item inv-item-text">X&#237;caras P Coloridas</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="20"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="25"><span class="inv-col-item inv-item-text">X&#237;caras em Vidro Fino c/ Al&#231;a</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 105,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="7" data-price="22"><span class="inv-col-item inv-item-text">Copos Parede Dupla p/ Espresso</span><input class="inv-qty" type="number" min="1" value="7"><input class="inv-price" type="number" min="0" value="22"><span class="inv-col-dep inv-dep-val">R$ 107,80</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="45"><span class="inv-col-item inv-item-text">Medidores de Espresso c/ Cabo Madeira</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="45"><span class="inv-col-dep inv-dep-val">R$ 94,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="180"><span class="inv-col-item inv-item-text">Prensas Francesas Pretas c/ Vidro</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="180"><span class="inv-col-dep inv-dep-val">R$ 378,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="9" data-price="18"><span class="inv-col-item inv-item-text">Ta&#231;os p/ Mocha e Capuccino G</span><input class="inv-qty" type="number" min="1" value="9"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 113,40</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="60"><span class="inv-col-item inv-item-text">Medidor Inox Coquetel</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="60"><span class="inv-col-dep inv-dep-val">R$ 42,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="8" data-price="22"><span class="inv-col-item inv-item-text">Copos Vidro Duplo p/ Espresso Pequeno</span><input class="inv-qty" type="number" min="1" value="8"><input class="inv-price" type="number" min="0" value="22"><span class="inv-col-dep inv-dep-val">R$ 123,20</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="5" data-price="18"><span class="inv-col-item inv-item-text">Molheiros Vidro</span><input class="inv-qty" type="number" min="1" value="5"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="25"><span class="inv-col-item inv-item-text">Caixas Pl&#225;sticas c/ Cabo p/ Armazenar</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 52,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="5" data-price="20"><span class="inv-col-item inv-item-text">Potes Pl&#225;sticos p/ Mantimento M</span><input class="inv-qty" type="number" min="1" value="5"><input class="inv-price" type="number" min="0" value="20"><span class="inv-col-dep inv-dep-val">R$ 70,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="31" data-price="12"><span class="inv-col-item inv-item-text">Pratos P Servir Bolo/Salgados Cer&#226;mica</span><input class="inv-qty" type="number" min="1" value="31"><input class="inv-price" type="number" min="0" value="12"><span class="inv-col-dep inv-dep-val">R$ 260,40</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="10" data-price="8"><span class="inv-col-item inv-item-text">Copos p/ Suco</span><input class="inv-qty" type="number" min="1" value="10"><input class="inv-price" type="number" min="0" value="8"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="9" data-price="8"><span class="inv-col-item inv-item-text">Copos p/ &#193;gua</span><input class="inv-qty" type="number" min="1" value="9"><input class="inv-price" type="number" min="0" value="8"><span class="inv-col-dep inv-dep-val">R$ 50,40</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="15"><span class="inv-col-item inv-item-text">Copos p/ Bebida Gelada (Affogato)</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="27" data-price="10"><span class="inv-col-item inv-item-text">Colheres Inox (Sopa)</span><input class="inv-qty" type="number" min="1" value="27"><input class="inv-price" type="number" min="0" value="10"><span class="inv-col-dep inv-dep-val">R$ 189,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="35"><span class="inv-col-item inv-item-text">Esp&#225;tulas p/ Bolo</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 73,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="40"><span class="inv-col-item inv-item-text">Facas p/ Cortar P&#227;o Serra</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="27" data-price="8"><span class="inv-col-item inv-item-text">Garfos p/ Bolo</span><input class="inv-qty" type="number" min="1" value="27"><input class="inv-price" type="number" min="0" value="8"><span class="inv-col-dep inv-dep-val">R$ 151,20</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="22" data-price="10"><span class="inv-col-item inv-item-text">Facas p/ Bolo e Sobremesas</span><input class="inv-qty" type="number" min="1" value="22"><input class="inv-price" type="number" min="0" value="10"><span class="inv-col-dep inv-dep-val">R$ 154,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="4" data-price="20"><span class="inv-col-item inv-item-text">Esp&#225;tulas p/ Manteiga</span><input class="inv-qty" type="number" min="1" value="4"><input class="inv-price" type="number" min="0" value="20"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="21" data-price="6"><span class="inv-col-item inv-item-text">Colheres Ch&#225;</span><input class="inv-qty" type="number" min="1" value="21"><input class="inv-price" type="number" min="0" value="6"><span class="inv-col-dep inv-dep-val">R$ 88,20</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="38" data-price="6"><span class="inv-col-item inv-item-text">Colheres p/ Mexer Caf&#233;</span><input class="inv-qty" type="number" min="1" value="38"><input class="inv-price" type="number" min="0" value="6"><span class="inv-col-dep inv-dep-val">R$ 159,60</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="5" data-price="15"><span class="inv-col-item inv-item-text">Pegadores de Gelo</span><input class="inv-qty" type="number" min="1" value="5"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 52,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="4" data-price="15"><span class="inv-col-item inv-item-text">Tesouras</span><input class="inv-qty" type="number" min="1" value="4"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 42,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="120"><span class="inv-col-item inv-item-text">Facas de Corte Tramontina G</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 168,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="60"><span class="inv-col-item inv-item-text">Facas de Corte Tramontina Pequenas</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="60"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Garfo G</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="5" data-price="18"><span class="inv-col-item inv-item-text">Mini Esp&#225;tulas Cabo Colorido Inox</span><input class="inv-qty" type="number" min="1" value="5"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="25"><span class="inv-col-item inv-item-text">Colheres de Silicone</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 35,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="30"><span class="inv-col-item inv-item-text">Esp&#225;tula p/ Queijo</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="30"><span class="inv-col-dep inv-dep-val">R$ 21,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Descascador de Legumes</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="12"><span class="inv-col-item inv-item-text">Pegadores de Sorvete</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="12"><span class="inv-col-dep inv-dep-val">R$ 16,80</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="20"><span class="inv-col-item inv-item-text">Pincel de Silicone</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="20"><span class="inv-col-dep inv-dep-val">R$ 14,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="7" data-price="15"><span class="inv-col-item inv-item-text">Colheres Cabo Longo Inox</span><input class="inv-qty" type="number" min="1" value="7"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 73,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="180"><span class="inv-col-item inv-item-text">Balan&#231;a Inox Tramontina</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="180"><span class="inv-col-dep inv-dep-val">R$ 126,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="45"><span class="inv-col-item inv-item-text">Escorredor de Louca em Pl&#225;stico</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="45"><span class="inv-col-dep inv-dep-val">R$ 31,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Escorredor de Talheres</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="15"><span class="inv-col-item inv-item-text">Porta Detergente</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 21,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Tapete de Silicone p/ Tamper</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Tamper p/ Compactar Caf&#233;</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="60"><span class="inv-col-item inv-item-text">Bandejas G de Servir Madeira e Bambu</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="60"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="40"><span class="inv-col-item inv-item-text">Bandejas M de Servir Madeira e Bambu</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="80"><span class="inv-col-item inv-item-text">Suporte Porta Filtro Koar</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="80"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="45"><span class="inv-col-item inv-item-text">Porta Bolo Ingl&#234;s Retangular em Vidro</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="45"><span class="inv-col-dep inv-dep-val">R$ 94,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="30"><span class="inv-col-item inv-item-text">Porta Papel Toalha de Parede</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="30"><span class="inv-col-dep inv-dep-val">R$ 21,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Porta Sabonete de Parede</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="90"><span class="inv-col-item inv-item-text">Lixeira 40L c/ Pedal</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="90"><span class="inv-col-dep inv-dep-val">R$ 63,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Prateleira p/ Microondas em MDF (80x40)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="220"><span class="inv-col-item inv-item-text">Lixeira Inox Tramontina 12L c/ Pedal</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="220"><span class="inv-col-dep inv-dep-val">R$ 154,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Caixa Pl&#225;stica G (verde)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="80"><span class="inv-col-item inv-item-text">Placa de Corte Branca Polipropileno (37x25) Grossa</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="80"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="100"><span class="inv-col-item inv-item-text">Placa de Corte Verde (50x30) Grossa</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="100"><span class="inv-col-dep inv-dep-val">R$ 70,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="40"><span class="inv-col-item inv-item-text">Placas de Corte Brancas (32x24) Finas</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="35"><span class="inv-col-item inv-item-text">Placas de Madeira (30x10)</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 49,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="40"><span class="inv-col-item inv-item-text">Cesta p/ P&#227;es (20x26) Vime Falso</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 28,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="30"><span class="inv-col-item inv-item-text">Caixas Pl&#225;sticas Biom&#225;tica Brancas (30x20x7)</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="30"><span class="inv-col-dep inv-dep-val">R$ 42,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="35"><span class="inv-col-item inv-item-text">Escorredor Pl&#225;stico Amarelo Redondo M c/ Cabo (20cm)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 24,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="80"><span class="inv-col-item inv-item-text">Centr&#237;fuga p/ Folhas 2,5L Manual</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="80"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Balan&#231;a Fratelle Branca a Pilha</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="6" data-price="18"><span class="inv-col-item inv-item-text">Pratos p/ Bolo G</span><input class="inv-qty" type="number" min="1" value="6"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 75,60</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="35"><span class="inv-col-item inv-item-text">Refrat&#225;rios P Retangular</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 73,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="80"><span class="inv-col-item inv-item-text">Conjunto Dep&#243;sitos Pl&#225;sticos P/M/G c/ Tampa 6 unid.</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="80"><span class="inv-col-dep inv-dep-val">R$ 56,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="40"><span class="inv-col-item inv-item-text">Forma P c/ Tampa de Vidro</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 28,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="60"><span class="inv-col-item inv-item-text">Bowl Fundo Inox M</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="60"><span class="inv-col-dep inv-dep-val">R$ 42,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="40"><span class="inv-col-item inv-item-text">Bacia Inox P</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 28,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="5" data-price="25"><span class="inv-col-item inv-item-text">Ta&#231;os p/ Sobremesa em Vidro c/ P&#233;</span><input class="inv-qty" type="number" min="1" value="5"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 87,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="18"><span class="inv-col-item inv-item-text">Mini Vidros p/ Geleia</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="18"><span class="inv-col-dep inv-dep-val">R$ 37,80</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="15"><span class="inv-col-item inv-item-text">Mini Pratos P Doces</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="15"><span class="inv-col-dep inv-dep-val">R$ 31,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="25"><span class="inv-col-item inv-item-text">Panelinhas Cer&#226;micas G c/ Tampa</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 52,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="20"><span class="inv-col-item inv-item-text">Panelinhas Cer&#226;micas c/ Tampa</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="20"><span class="inv-col-dep inv-dep-val">R$ 28,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="35"><span class="inv-col-item inv-item-text">Bowls P Cer&#226;micos e Vidro</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 49,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="12" data-price="10"><span class="inv-col-item inv-item-text">Copos Peq. p/ &#193;gua c/ G&#225;s</span><input class="inv-qty" type="number" min="1" value="12"><input class="inv-price" type="number" min="0" value="10"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-add-row"><input type="text" placeholder="Novo item..."><input type="number" placeholder="Qtd" value="1" min="1" style="width:60px;"><input type="number" placeholder="Pre&#231;o" min="0" style="width:100px;"><button class="btn-add-confirm" onclick="addInvRow(this, 'body-utensilios')">+ Add</button></div>
+    </div>
+  </div>
+
+  <!-- DECORACAO -->
+  <div class="inv-category card" id="cat-decor">
+    <div class="inv-cat-header" onclick="toggleInvCat('cat-decor')">
+      <span class="icon icon-purple" style="font-size:1rem;">&#127808;</span>
+      <span class="inv-cat-title">Decora&#231;&#227;o</span>
+      <span class="inv-cat-subtotal" id="sub-decor">R$ 0,00</span>
+      <span class="step-chevron">&#9660;</span>
+    </div>
+    <div class="inv-body" id="body-decor">
+      <div class="inv-table-header">
+        <span class="inv-col-item">Item</span>
+        <span class="inv-col-qty">Qtd</span>
+        <span class="inv-col-price">Pre&#231;o Unit. (mercado)</span>
+        <span class="inv-col-dep">c/ Dep. (70%)</span>
+        <span class="inv-col-del"></span>
+      </div>
+      <div class="inv-row" data-qty="1" data-price="120"><span class="inv-col-item inv-item-text">Cachep&#244; de Palha M</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="120"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="70"><span class="inv-col-item inv-item-text">Cachep&#244; Peq. de Palha P</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="70"><span class="inv-col-dep inv-dep-val">R$ 49,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="40"><span class="inv-col-item inv-item-text">Ramos de Folhas Artificiais</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 84,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="3" data-price="35"><span class="inv-col-item inv-item-text">Buqu&#234;s de Flores</span><input class="inv-qty" type="number" min="1" value="3"><input class="inv-price" type="number" min="0" value="35"><span class="inv-col-dep inv-dep-val">R$ 73,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="350"><span class="inv-col-item inv-item-text">Painel de Rolo</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="350"><span class="inv-col-dep inv-dep-val">R$ 245,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="2" data-price="280"><span class="inv-col-item inv-item-text">C&#226;meras Mibo (seguran&#231;a)</span><input class="inv-qty" type="number" min="1" value="2"><input class="inv-price" type="number" min="0" value="280"><span class="inv-col-dep inv-dep-val">R$ 392,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="17" data-price="25"><span class="inv-col-item inv-item-text">L&#226;mpadas LED</span><input class="inv-qty" type="number" min="1" value="17"><input class="inv-price" type="number" min="0" value="25"><span class="inv-col-dep inv-dep-val">R$ 297,50</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="8" data-price="40"><span class="inv-col-item inv-item-text">Fitas de LED</span><input class="inv-qty" type="number" min="1" value="8"><input class="inv-price" type="number" min="0" value="40"><span class="inv-col-dep inv-dep-val">R$ 224,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="800"><span class="inv-col-item inv-item-text">Painel Ripado</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="800"><span class="inv-col-dep inv-dep-val">R$ 560,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-row" data-qty="1" data-price="300"><span class="inv-col-item inv-item-text">Porta de Canto (Corner)</span><input class="inv-qty" type="number" min="1" value="1"><input class="inv-price" type="number" min="0" value="300"><span class="inv-col-dep inv-dep-val">R$ 210,00</span><button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button></div>
+      <div class="inv-add-row"><input type="text" placeholder="Novo item..."><input type="number" placeholder="Qtd" value="1" min="1" style="width:60px;"><input type="number" placeholder="Pre&#231;o" min="0" style="width:100px;"><button class="btn-add-confirm" onclick="addInvRow(this, 'body-decor')">+ Add</button></div>
+    </div>
+  </div>
+
+</div><!-- end inventario -->
+
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleStep(id, event) {
+    if (event && (
+      event.target.closest('.check-btn') ||
+      event.target.closest('.btn-del') ||
+      event.target.closest('.btn-add-confirm') ||
+      event.target.closest('input') ||
+      event.target.closest('textarea') ||
+      event.target.closest('[contenteditable]') ||
+      event.target.closest('.mini-progress-wrap')
+    )) return;
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  function toggleCheck(btn) {
+    var item = btn.closest('.check-item');
+    var done = item.getAttribute('data-done') === 'true';
+    item.setAttribute('data-done', done ? 'false' : 'true');
+    updateStepProgress(item.closest('.step-card'));
+    updateOverallProgress();
+  }
+
+  function removeCheck(btn) {
+    var card = btn.closest('.step-card');
+    var item = btn.closest('.check-item');
+    var next = item.nextElementSibling;
+    if (next && next.classList.contains('check-note-wrap')) next.remove();
+    item.remove();
+    updateStepProgress(card);
+    updateOverallProgress();
+  }
+  function removeCheckWithNote(btn) { removeCheck(btn); }
+
+  function updateStepProgress(card) {
+    var items = card.querySelectorAll('.check-item');
+    var done = card.querySelectorAll('.check-item[data-done="true"]');
+    var total = items.length;
+    var count = done.length;
+    var pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    card.querySelector('.mini-fill').style.width = pct + '%';
+    card.querySelector('.mini-label').textContent = count + '/' + total;
+  }
+
+  function updateOverallProgress() {
+    var allItems = document.querySelectorAll('#proximos .check-item');
+    var allDone = document.querySelectorAll('#proximos .check-item[data-done="true"]');
+    var total = allItems.length;
+    var count = allDone.length;
+    var pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    document.getElementById('overall-fill').style.width = pct + '%';
+    document.getElementById('overall-label').textContent = pct + '% conclu\u00eddo';
+  }
+
+  function addCheck(btn) {
+    var row = btn.closest('.add-check-row');
+    var input = row.querySelector('input');
+    var val = input.value.trim();
+    if (!val) return;
+    var card = btn.closest('.step-card');
+    var item = document.createElement('div');
+    item.className = 'check-item';
+    item.setAttribute('data-done', 'false');
+    item.innerHTML =
+      '<button class="check-btn" onclick="toggleCheck(this)"><span class="check-icon"></span></button>' +
+      '<span class="check-text"' + (editingMode ? ' contenteditable="true"' : '') + '>' + val + '</span>' +
+      '<div class="item-controls"><button class="btn-del" onclick="removeCheckWithNote(this)">&#10005;</button></div>';
+    var noteWrap = document.createElement('div');
+    noteWrap.className = 'check-note-wrap';
+    noteWrap.innerHTML = '<textarea class="check-note" placeholder="Anota\u00e7\u00f5es sobre este passo..."></textarea>';
+    row.parentNode.insertBefore(item, row);
+    row.parentNode.insertBefore(noteWrap, row);
+    input.value = '';
+    input.focus();
+    updateStepProgress(card);
+    updateOverallProgress();
+  }
+
+  // Enter key on add inputs
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.add-check-row input').forEach(function(inp) {
+      inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') inp.nextElementSibling.click();
+      });
+    });
+    updateOverallProgress();
+  });
+
+  // ---- EDIT MODE ----
+  var editingMode = false;
+
+  function toggleEdit() {
+    editingMode = !editingMode;
+    document.body.classList.toggle('editing-mode', editingMode);
+    var btn = document.getElementById('btn-toggle-edit');
+    var status = document.getElementById('edit-status');
+
+    if (editingMode) {
+      enableEditing();
+      btn.textContent = 'Salvar';
+      btn.className = 'btn-edit btn-save';
+      status.innerHTML = '<span class="edit-indicator"></span> Modo edi\u00e7\u00e3o ativo \u2014 clique em qualquer texto para editar';
+    } else {
+      disableEditing();
+      btn.textContent = 'Editar';
+      btn.className = 'btn-edit btn-start';
+      status.textContent = '\u2705 Altera\u00e7\u00f5es salvas!';
+      setTimeout(function() { status.textContent = '\u270F\uFE0F Clique em "Editar" para modificar o conte\u00FAdo'; }, 2500);
+    }
+  }
+
+  function enableEditing() {
+    // li items
+    document.querySelectorAll('li').forEach(function(li) {
+      if (!li.querySelector('.li-text')) {
+        var textNodes = [];
+        li.childNodes.forEach(function(n) { if (n.nodeType === 3 && n.textContent.trim()) textNodes.push(n); });
+        var span = document.createElement('span');
+        span.className = 'li-text';
+        span.contentEditable = 'true';
+        var combined = '';
+        textNodes.forEach(function(n) { combined += n.textContent; });
+        span.textContent = combined;
+        textNodes.forEach(function(n) { li.removeChild(n); });
+        li.insertBefore(span, li.firstChild);
+      } else { li.querySelector('.li-text').contentEditable = 'true'; }
+      if (!li.querySelector('.item-controls')) {
+        var ctrl = document.createElement('div'); ctrl.className = 'item-controls';
+        var d = document.createElement('button'); d.className = 'btn-del'; d.innerHTML = '\u2715';
+        d.onclick = function() { li.remove(); }; ctrl.appendChild(d); li.appendChild(ctrl);
+      }
+    });
+    // check-texts
+    document.querySelectorAll('.check-text').forEach(function(t) { t.contentEditable = 'true'; });
+    // step titles
+    document.querySelectorAll('.step-title').forEach(function(t) { t.contentEditable = 'true'; });
+    // card titles text
+    document.querySelectorAll('.card-title').forEach(function(ct) {
+      var tn = null;
+      ct.childNodes.forEach(function(n) { if (n.nodeType === 3 && n.textContent.trim()) tn = n; });
+      if (tn && !ct.querySelector('.ct-text')) {
+        var s = document.createElement('span'); s.className = 'ct-text'; s.contentEditable = 'true'; s.textContent = tn.textContent;
+        ct.replaceChild(s, tn);
+      } else if (ct.querySelector('.ct-text')) { ct.querySelector('.ct-text').contentEditable = 'true'; }
+    });
+    document.querySelectorAll('.date-label, .date-badge').forEach(function(el) { el.contentEditable = 'true'; });
+    document.getElementById('main-title').contentEditable = 'true';
+    document.getElementById('main-subtitle').contentEditable = 'true';
+    document.querySelectorAll('.partner-chip').forEach(function(c) { c.contentEditable = 'true'; });
+    // add-item rows for ul
+    document.querySelectorAll('ul').forEach(function(ul) {
+      if (!ul.querySelector('.add-item-row')) {
+        var row = document.createElement('div'); row.className = 'add-item-row';
+        var input = document.createElement('input'); input.type = 'text'; input.placeholder = 'Novo item...';
+        var ab = document.createElement('button'); ab.className = 'btn-add-confirm'; ab.textContent = '+ Adicionar';
+        ab.onclick = function() {
+          var val = input.value.trim(); if (!val) return;
+          var li = document.createElement('li');
+          var span = document.createElement('span'); span.className = 'li-text'; span.contentEditable = 'true'; span.textContent = val;
+          var ctrl = document.createElement('div'); ctrl.className = 'item-controls';
+          var d = document.createElement('button'); d.className = 'btn-del'; d.innerHTML = '\u2715'; d.onclick = function() { li.remove(); };
+          ctrl.appendChild(d); li.appendChild(span); li.appendChild(ctrl); ul.insertBefore(li, row); input.value = ''; input.focus();
+        };
+        input.addEventListener('keydown', function(e) { if (e.key === 'Enter') ab.click(); });
+        row.appendChild(input); row.appendChild(ab); ul.appendChild(row);
+      }
+    });
+  }
+
+  function disableEditing() {
+    document.querySelectorAll('[contenteditable="true"]').forEach(function(el) { el.contentEditable = 'false'; });
+  }
+
+  // prevent step collapse when clicking interactive elements inside the header
+  document.querySelectorAll('.step-header').forEach(function(header) {
+    header.addEventListener('click', function(e) {
+      if (
+        e.target.closest('[contenteditable]') ||
+        e.target.closest('.check-btn') ||
+        e.target.closest('.btn-del') ||
+        e.target.closest('.add-check-row') ||
+        e.target.closest('.btn-add-confirm') ||
+        e.target.closest('input') ||
+        e.target.closest('textarea')
+      ) {
+        e.stopPropagation();
+        return;
+      }
+    });
+  });
+
+  // Also stop propagation on all interactive elements inside step-cards globally
+  document.addEventListener('click', function(e) {
+    var interactive = e.target.closest('.check-btn, .btn-del, .btn-add-confirm, .add-check-row input, .add-check-row button, textarea, [contenteditable]');
+    if (interactive) {
+      e.stopPropagation();
+    }
+  });
+
+  // ---- INVENTORY ----
+  function toggleInvCat(id) {
+    var cat = document.getElementById(id);
+    if (cat) cat.classList.toggle('collapsed');
+  }
+
+  function fmtBRL(val) {
+    return 'R$ ' + val.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  function calcRow(row) {
+    var qty = parseFloat(row.querySelector('.inv-qty').value) || 0;
+    var price = parseFloat(row.querySelector('.inv-price').value) || 0;
+    var dep = qty * price * 0.7;
+    row.querySelector('.inv-dep-val').textContent = fmtBRL(dep);
+    return { market: qty * price, dep: dep };
+  }
+
+  function calcCategory(bodyId, subId) {
+    var body = document.getElementById(bodyId);
+    if (!body) return { market: 0, dep: 0 };
+    var rows = body.querySelectorAll('.inv-row');
+    var totalMarket = 0, totalDep = 0;
+    rows.forEach(function(row) {
+      var r = calcRow(row);
+      totalMarket += r.market;
+      totalDep += r.dep;
+    });
+    var subEl = document.getElementById(subId);
+    if (subEl) subEl.textContent = fmtBRL(totalDep);
+    return { market: totalMarket, dep: totalDep };
+  }
+
+  function recalcAll() {
+    var cats = [
+      { body: 'body-equip', sub: 'sub-equip' },
+      { body: 'body-moveis', sub: 'sub-moveis' },
+      { body: 'body-utensilios', sub: 'sub-utensilios' },
+      { body: 'body-decor', sub: 'sub-decor' }
+    ];
+    var grandMarket = 0, grandDep = 0;
+    cats.forEach(function(c) {
+      var r = calcCategory(c.body, c.sub);
+      grandMarket += r.market;
+      grandDep += r.dep;
+    });
+    var mEl = document.getElementById('inv-market-total');
+    var dEl = document.getElementById('inv-dep-total');
+    if (mEl) mEl.textContent = fmtBRL(grandMarket);
+    if (dEl) dEl.textContent = fmtBRL(grandDep);
+    var si = document.getElementById('inv-saved-indicator');
+    if (si) si.style.display = 'inline-flex';
+  }
+
+  function removeInvRow(btn) {
+    btn.closest('.inv-row').remove();
+    recalcAll();
+  }
+
+  function addInvRow(btn, bodyId) {
+    var row = btn.closest('.inv-add-row');
+    var inputs = row.querySelectorAll('input');
+    var name = inputs[0].value.trim();
+    var qty = parseInt(inputs[1].value) || 1;
+    var price = parseFloat(inputs[2].value) || 0;
+    if (!name) return;
+    var dep = qty * price * 0.7;
+    var newRow = document.createElement('div');
+    newRow.className = 'inv-row';
+    newRow.setAttribute('data-qty', qty);
+    newRow.setAttribute('data-price', price);
+    newRow.innerHTML =
+      '<span class="inv-col-item inv-item-text">' + name + '</span>' +
+      '<input class="inv-qty" type="number" min="1" value="' + qty + '">' +
+      '<input class="inv-price" type="number" min="0" value="' + price + '">' +
+      '<span class="inv-col-dep inv-dep-val">' + fmtBRL(dep) + '</span>' +
+      '<button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button>';
+    newRow.querySelectorAll('.inv-qty, .inv-price').forEach(function(inp) {
+      inp.addEventListener('input', recalcAll);
+    });
+    var body = document.getElementById(bodyId);
+    body.insertBefore(newRow, row);
+    inputs[0].value = ''; inputs[1].value = '1'; inputs[2].value = '';
+    recalcAll();
+  }
+
+  // ---- INVENTORY PERSISTENCE via localStorage ----
+
+  var INV_KEY = 'matts_inventory';
+
+  function serializeInventory() {
+    var data = {};
+    ['body-equip','body-moveis','body-utensilios','body-decor'].forEach(function(bodyId) {
+      var body = document.getElementById(bodyId);
+      if (!body) return;
+      data[bodyId] = [];
+      body.querySelectorAll('.inv-row').forEach(function(row) {
+        var nameEl = row.querySelector('.inv-item-text');
+        var qtyEl  = row.querySelector('.inv-qty');
+        var priceEl = row.querySelector('.inv-price');
+        if (!nameEl || !qtyEl || !priceEl) return;
+        data[bodyId].push({
+          name:  nameEl.textContent,
+          qty:   qtyEl.value,
+          price: priceEl.value
+        });
+      });
+    });
+    return data;
+  }
+
+  function saveInventory() {
+    try {
+      localStorage.setItem(INV_KEY, JSON.stringify(serializeInventory()));
+    } catch(e) {}
+  }
+
+  function buildRow(name, qty, price) {
+    var dep = parseFloat(qty) * parseFloat(price) * 0.7;
+    var row = document.createElement('div');
+    row.className = 'inv-row';
+    row.innerHTML =
+      '<span class="inv-col-item inv-item-text">' + name + '</span>' +
+      '<input class="inv-qty" type="number" min="1" value="' + qty + '">' +
+      '<input class="inv-price" type="number" min="0" value="' + price + '">' +
+      '<span class="inv-col-dep inv-dep-val">' + fmtBRL(dep) + '</span>' +
+      '<button class="btn-del inv-del" onclick="removeInvRow(this)">&#10005;</button>';
+    row.querySelectorAll('.inv-qty, .inv-price').forEach(function(inp) {
+      inp.addEventListener('input', function() { recalcAll(); saveInventory(); });
+    });
+    return row;
+  }
+
+  function loadInventory() {
+    var raw;
+    try { raw = localStorage.getItem(INV_KEY); } catch(e) {}
+    if (!raw) return false;
+    var data;
+    try { data = JSON.parse(raw); } catch(e) { return false; }
+
+    ['body-equip','body-moveis','body-utensilios','body-decor'].forEach(function(bodyId) {
+      if (!data[bodyId]) return;
+      var body = document.getElementById(bodyId);
+      if (!body) return;
+      // Remove existing rows (keep header and add-row)
+      body.querySelectorAll('.inv-row').forEach(function(r) { r.remove(); });
+      var addRow = body.querySelector('.inv-add-row');
+      data[bodyId].forEach(function(item) {
+        var row = buildRow(item.name, item.qty, item.price);
+        body.insertBefore(row, addRow);
+      });
+    });
+    return true;
+  }
+
+  function resetInventory() {
+    if (!confirm('Tem certeza que deseja restaurar os valores originais do inventário?')) return;
+    try { localStorage.removeItem(INV_KEY); } catch(e) {}
+    location.reload();
+  }
+
+  // Patch removeInvRow and addInvRow to also save
+  var _origRemoveInvRow = removeInvRow;
+  removeInvRow = function(btn) {
+    btn.closest('.inv-row').remove();
+    recalcAll();
+    saveInventory();
+  };
+
+  var _origAddInvRow = addInvRow;
+  addInvRow = function(btn, bodyId) {
+    var row = btn.closest('.inv-add-row');
+    var inputs = row.querySelectorAll('input');
+    var name = inputs[0].value.trim();
+    var qty = parseInt(inputs[1].value) || 1;
+    var price = parseFloat(inputs[2].value) || 0;
+    if (!name) return;
+    var newRow = buildRow(name, qty, price);
+    var body = document.getElementById(bodyId);
+    body.insertBefore(newRow, row);
+    inputs[0].value = ''; inputs[1].value = '1'; inputs[2].value = '';
+    recalcAll();
+    saveInventory();
+  };
+
+  // Attach live recalc + save to all existing inputs
+  document.addEventListener('DOMContentLoaded', function() {
+    // Try to load saved state first
+    var loaded = loadInventory();
+
+    // Attach events to whatever rows exist (original or restored)
+    document.querySelectorAll('.inv-qty, .inv-price').forEach(function(inp) {
+      inp.addEventListener('input', function() { recalcAll(); saveInventory(); });
+    });
+
+    recalcAll();
+
+    // Show reset button if saved data exists
+    var savedIndicator = document.getElementById('inv-saved-indicator');
+    if (loaded && savedIndicator) savedIndicator.style.display = 'inline-flex';
+  });
+
+</script>
+</body>
+</html>
